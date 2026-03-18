@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kirish</title>
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, #f5efe5 0%, #e4efe7 100%);
+            font-family: "Segoe UI", Tahoma, sans-serif;
+            color: #1d2a2f;
+        }
+        .card {
+            width: min(460px, calc(100% - 32px));
+            background: rgba(255, 250, 242, 0.95);
+            border: 1px solid rgba(29, 42, 47, 0.10);
+            border-radius: 24px;
+            padding: 28px;
+            box-shadow: 0 24px 60px rgba(30, 42, 50, 0.14);
+        }
+        h1 {
+            margin: 0 0 8px;
+            font-size: 34px;
+        }
+        p {
+            margin: 0 0 20px;
+            color: #5f6b70;
+            line-height: 1.6;
+        }
+        form {
+            display: grid;
+            gap: 14px;
+        }
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        input {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 14px;
+            border: 1px solid rgba(29, 42, 47, 0.14);
+            font: inherit;
+            box-sizing: border-box;
+        }
+        button {
+            border: 0;
+            border-radius: 14px;
+            padding: 14px 18px;
+            background: #1f7a6b;
+            color: white;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .errorlist {
+            margin: 0;
+            padding-left: 18px;
+            color: #a24600;
+        }
+        .footer {
+            margin-top: 16px;
+            color: #5f6b70;
+            font-size: 14px;
+        }
+        a {
+            color: #12584d;
+            text-decoration: none;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Tizimga kirish</h1>
+        <p>Psixologik yordam platformasidan foydalanish uchun hisobingizga kiring.</p>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            <div>
+                <label for="{{ form.username.id_for_label }}">Login</label>
+                {{ form.username }}
+                {{ form.username.errors }}
+            </div>
+            <div>
+                <label for="{{ form.password.id_for_label }}">Parol</label>
+                {{ form.password }}
+                {{ form.password.errors }}
+            </div>
+            <button type="submit">Kirish</button>
+        </form>
+        <div class="footer">
+            Hisobingiz yo'qmi? <a href="/accounts/register/">Ro'yxatdan o'ting</a>
+        </div>
+    </div>
+</body>
+</html>

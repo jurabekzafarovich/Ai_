@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>AI Psixolog</title>
+    <style>
+        :root {
+            --bg: #f3ede2;
+            --panel: rgba(255, 250, 242, 0.92);
+            --ink: #1d2a2f;
+            --muted: #5f6b70;
+            --accent: #1f7a6b;
+            --accent-strong: #12584d;
+            --line: rgba(29, 42, 47, 0.12);
+            --user: #d9efe9;
+            --assistant: #fff8ee;
+            --shadow: 0 20px 60px rgba(30, 42, 50, 0.12);
+            --warn-bg: rgba(191, 87, 0, 0.10);
+            --warn-fg: #8b4200;
+            --ok-bg: rgba(31, 122, 107, 0.10);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Tahoma, sans-serif;
+            color: var(--ink);
+            background:
+                radial-gradient(circle at top left, rgba(31, 122, 107, 0.18), transparent 28%),
+                radial-gradient(circle at bottom right, rgba(216, 169, 90, 0.14), transparent 30%),
+                linear-gradient(135deg, #f6f1e8 0%, #e8efe9 100%);
+            min-height: 100vh;
+        }
+
+        .page {
+            width: min(1180px, calc(100% - 32px));
+            margin: 24px auto;
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 20px;
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(14px);
+        }
+
+        .sidebar {
+            padding: 24px;
+        }
+
+        .eyebrow {
+            display: inline-block;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: rgba(31, 122, 107, 0.1);
+            color: var(--accent-strong);
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            margin: 16px 0 10px;
+            font-size: 36px;
+            line-height: 1.05;
+        }
+
+        .lead {
+            margin: 0 0 24px;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .robot-card {
+            padding: 18px;
+            border-radius: 20px;
+            background: linear-gradient(180deg, rgba(31, 122, 107, 0.1), rgba(31, 122, 107, 0.03));
+            border: 1px solid rgba(31, 122, 107, 0.12);
+            margin-bottom: 20px;
+        }
+
+        .robot {
+            width: 140px;
+            height: 140px;
+            margin: 0 auto 16px;
+            position: relative;
+            border-radius: 36px;
+            background: linear-gradient(180deg, #fdf7eb, #cde2db);
+            border: 3px solid rgba(29, 42, 47, 0.08);
+        }
+
+        .robot::before,
+        .robot::after {
+            content: "";
+            position: absolute;
+            top: 48px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #1f7a6b;
+            box-shadow: 0 0 16px rgba(31, 122, 107, 0.35);
+        }
+
+        .robot::before {
+            left: 36px;
+        }
+
+        .robot::after {
+            right: 36px;
+        }
+
+        .robot-mouth {
+            position: absolute;
+            left: 50%;
+            bottom: 34px;
+            width: 50px;
+            height: 10px;
+            transform: translateX(-50%);
+            border-radius: 999px;
+            background: rgba(29, 42, 47, 0.5);
+        }
+
+        .status {
+            text-align: center;
+            font-size: 14px;
+            color: var(--accent-strong);
+            font-weight: 600;
+        }
+
+        .field {
+            margin-bottom: 14px;
+        }
+
+        .field label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .field input,
+        .field select,
+        .composer textarea {
+            width: 100%;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 12px 14px;
+            background: rgba(255, 255, 255, 0.9);
+            color: var(--ink);
+            font: inherit;
+        }
+
+        .session-actions {
+            display: grid;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .secondary-button {
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 12px 14px;
+            background: rgba(255, 255, 255, 0.75);
+            color: var(--ink);
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: left;
+        }
+
+        .session-list {
+            margin-top: 18px;
+            display: grid;
+            gap: 10px;
+        }
+
+        .session-item {
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.55);
+            cursor: pointer;
+        }
+
+        .session-item.active {
+            border-color: rgba(31, 122, 107, 0.35);
+            background: rgba(31, 122, 107, 0.08);
+        }
+
+        .session-name {
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .session-meta {
+            margin-top: 4px;
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.4;
+        }
+
+        .main {
+            display: grid;
+            grid-template-rows: auto 1fr auto;
+            min-height: 82vh;
+        }
+
+        .chat-header {
+            padding: 22px 24px 16px;
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .chat-title {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .chat-subtitle {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .version-tag {
+            margin-top: 6px;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .mode-badge {
+            padding: 10px 14px;
+            border-radius: 999px;
+            background: rgba(29, 42, 47, 0.06);
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .header-side {
+            display: grid;
+            gap: 10px;
+            justify-items: end;
+        }
+
+        .account-badge {
+            padding: 10px 14px;
+            border-radius: 999px;
+            background: rgba(31, 122, 107, 0.10);
+            color: var(--accent-strong);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .logout-button {
+            border: 0;
+            padding: 10px 14px;
+            border-radius: 999px;
+            background: rgba(29, 42, 47, 0.06);
+            color: var(--ink);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .risk-badge {
+            margin-top: 10px;
+            padding: 10px 14px;
+            border-radius: 14px;
+            background: rgba(191, 87, 0, 0.08);
+            color: var(--warn-fg);
+            font-size: 13px;
+        }
+
+        .info-panel {
+            margin-top: 10px;
+            padding: 12px 14px;
+            border-radius: 14px;
+            background: rgba(29, 42, 47, 0.05);
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .info-panel.is-warning {
+            background: var(--warn-bg);
+            color: var(--warn-fg);
+        }
+
+        .info-panel.is-success {
+            background: var(--ok-bg);
+            color: var(--accent-strong);
+        }
+
+        .messages {
+            padding: 24px;
+            overflow: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .message {
+            max-width: 78%;
+            padding: 16px 18px;
+            border-radius: 20px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            animation: rise 0.22s ease;
+        }
+
+        .message.user {
+            align-self: flex-end;
+            background: var(--user);
+            border-bottom-right-radius: 6px;
+        }
+
+        .message.assistant {
+            align-self: flex-start;
+            background: var(--assistant);
+            border-bottom-left-radius: 6px;
+            border: 1px solid rgba(29, 42, 47, 0.08);
+        }
+
+        .composer {
+            padding: 18px 24px 24px;
+            border-top: 1px solid var(--line);
+            display: grid;
+            gap: 12px;
+        }
+
+        .composer textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .hint {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        button {
+            border: 0;
+            border-radius: 16px;
+            padding: 14px 22px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+            color: white;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.7;
+            cursor: wait;
+        }
+
+        @keyframes rise {
+            from {
+                transform: translateY(8px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 920px) {
+            .page {
+                grid-template-columns: 1fr;
+            }
+
+            .main {
+                min-height: 70vh;
+            }
+
+            .message {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <aside class="panel sidebar">
+            <span class="eyebrow">AI Therapist</span>
+            <h1>Raqamli psixolog yordamchi</h1>
+            <p class="lead">
+                Foydalanuvchi holatini eshitadigan, tahlil qiladigan va unga mos javob beradigan
+                psixologik suhbat interfeysi.
+            </p>
+
+            <div class="robot-card">
+                <div class="robot">
+                    <div class="robot-mouth"></div>
+                </div>
+                <div class="status" id="robotStatus">Tinglashga tayyor</div>
+            </div>
+
+            <div class="field">
+                <label for="firstName">Ism</label>
+                <input id="firstName" type="text" maxlength="120" placeholder="Masalan, Ali">
+            </div>
+
+            <div class="field">
+                <label for="age">Yosh</label>
+                <input id="age" type="number" min="6" max="100" placeholder="Masalan, 24">
+            </div>
+
+            <div class="field">
+                <label for="gender">Jins</label>
+                <select id="gender">
+                    <option value="">Tanlang</option>
+                    <option value="erkak">Erkak</option>
+                    <option value="ayol">Ayol</option>
+                </select>
+            </div>
+
+            <div class="session-actions">
+                <button type="button" class="secondary-button" id="newChatButton">Yangi suhbat</button>
+            </div>
+
+            <div class="session-list" id="sessionList"></div>
+        </aside>
+
+        <main class="panel main">
+            <div class="chat-header">
+                <div>
+                    <div class="chat-title">Suhbat oynasi</div>
+                    <div class="chat-subtitle">API bilan to'g'ridan-to'g'ri bog'langan demo chat</div>
+                    <div class="version-tag">UI versiya: v2</div>
+                    <div class="risk-badge" id="riskBadge">Risk: low</div>
+                    <div class="info-panel" id="infoPanel">Holat: tizim tayyor.</div>
+                </div>
+                <div class="header-side">
+                    <div class="account-badge">{{ request.user.username }}</div>
+                    <div class="mode-badge" id="modeBadge">Rejim: noma'lum</div>
+                    <form method="post" action="/accounts/logout/" id="logoutForm">
+                        {% csrf_token %}
+                        <button type="submit" class="logout-button" id="logoutButton">Chiqish</button>
+                    </form>
+                </div>
+            </div>
+
+            <section class="messages" id="messages">
+                <div class="message assistant">
+                    Salom. Sizni eshitishga tayyorman. O'zingizni qanday his qilayotganingizni yozing.
+                </div>
+            </section>
+
+            <form class="composer" id="chatForm">
+                <textarea id="message" placeholder="Masalan: Men oxirgi paytlarda juda bezovtaman va uyqum buzilgan..."></textarea>
+                <div class="actions">
+                    <div class="hint">Xabar yuborilganda yosh va jins ma'lumotlari ham API ga jo'natiladi.</div>
+                    <button type="submit" id="sendButton">Yuborish</button>
+                </div>
+            </form>
+        </main>
+    </div>
+
+    <script>
+        const form = document.getElementById("chatForm");
+        const messages = document.getElementById("messages");
+        const messageInput = document.getElementById("message");
+        const firstNameInput = document.getElementById("firstName");
+        const ageInput = document.getElementById("age");
+        const genderInput = document.getElementById("gender");
+        const modeBadge = document.getElementById("modeBadge");
+        const riskBadge = document.getElementById("riskBadge");
+        const infoPanel = document.getElementById("infoPanel");
+        const robotStatus = document.getElementById("robotStatus");
+        const sendButton = document.getElementById("sendButton");
+        const logoutForm = document.getElementById("logoutForm");
+        const newChatButton = document.getElementById("newChatButton");
+        const sessionList = document.getElementById("sessionList");
+        let sessionId = localStorage.getItem("ai_psychologist_session_id");
+        let sessionsIndex = JSON.parse(localStorage.getItem("ai_psychologist_sessions") || "[]");
+
+        function appendMessage(role, text) {
+            const el = document.createElement("div");
+            el.className = `message ${role}`;
+            el.textContent = text;
+            messages.appendChild(el);
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        function clearMessages() {
+            messages.innerHTML = "";
+        }
+
+        function defaultGreeting() {
+            appendMessage("assistant", "Salom. Sizni eshitishga tayyorman. O'zingizni qanday his qilayotganingizni yozing.");
+        }
+
+        function setInfo(text, tone = "default") {
+            infoPanel.textContent = text;
+            infoPanel.className = "info-panel";
+            if (tone === "warning") {
+                infoPanel.classList.add("is-warning");
+            }
+            if (tone === "success") {
+                infoPanel.classList.add("is-success");
+            }
+        }
+
+        function modeLabel(mode) {
+            const labels = {
+                openai: "OpenAI faol",
+                demo: "Demo",
+                demo_fallback: "Demo fallback",
+                crisis: "Krizis himoyasi",
+                server_error: "Server xatosi",
+                offline: "Offline"
+            };
+            return labels[mode] || mode || "noma'lum";
+        }
+
+        function saveSessionsIndex() {
+            localStorage.setItem("ai_psychologist_sessions", JSON.stringify(sessionsIndex.slice(0, 10)));
+        }
+
+        function upsertSessionIndex(id, previewText) {
+            if (!id) {
+                return;
+            }
+
+            const entry = {
+                id,
+                name: firstNameInput.value.trim() || "Anonim foydalanuvchi",
+                preview: previewText || "Yangi suhbat",
+                updated_at: new Date().toISOString()
+            };
+
+            sessionsIndex = sessionsIndex.filter(item => item.id !== id);
+            sessionsIndex.unshift(entry);
+            saveSessionsIndex();
+            renderSessionList();
+        }
+
+        function renderSessionList() {
+            sessionList.innerHTML = "";
+            for (const item of sessionsIndex.slice(0, 8)) {
+                const card = document.createElement("button");
+                card.type = "button";
+                card.className = `session-item ${item.id === sessionId ? "active" : ""}`;
+                card.innerHTML = `
+                    <div class="session-name">${item.name}</div>
+                    <div class="session-meta">${item.preview}</div>
+                `;
+                card.addEventListener("click", () => {
+                    sessionId = item.id;
+                    localStorage.setItem("ai_psychologist_session_id", sessionId);
+                    restoreSession();
+                    renderSessionList();
+                });
+                sessionList.appendChild(card);
+            }
+        }
+
+        function resetToNewChat() {
+            sessionId = null;
+            localStorage.removeItem("ai_psychologist_session_id");
+            clearMessages();
+            defaultGreeting();
+            modeBadge.textContent = "Rejim: noma'lum";
+            riskBadge.textContent = "Risk: low";
+            setInfo("Yangi suhbat boshlandi.");
+            renderSessionList();
+        }
+
+        async function sendMessage(event) {
+            event.preventDefault();
+
+            const message = messageInput.value.trim();
+            if (!message) {
+                return;
+            }
+
+            appendMessage("user", message);
+            messageInput.value = "";
+            robotStatus.textContent = "Tahlil qilmoqda...";
+            sendButton.disabled = true;
+            setInfo("Xabar yuborildi. Javob kutilmoqda.");
+
+            try {
+                const response = await fetch("/api/ai/chat/", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        message,
+                        first_name: firstNameInput.value.trim() || null,
+                        age: ageInput.value ? Number(ageInput.value) : null,
+                        gender: genderInput.value || null,
+                        session_id: sessionId
+                    })
+                });
+
+                const rawText = await response.text();
+                let data = {};
+
+                try {
+                    data = rawText ? JSON.parse(rawText) : {};
+                } catch (parseError) {
+                    appendMessage("assistant", `Kutilmagan server javobi: ${rawText.slice(0, 300) || "bo'sh"}`);
+                    modeBadge.textContent = "Rejim: noto'g'ri javob";
+                    setInfo("API JSON qaytarmadi. Backend javob formatini tekshirish kerak.", "warning");
+                    return;
+                }
+
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        localStorage.removeItem("ai_psychologist_session_id");
+                        appendMessage("assistant", "Sessiya tugagan. Tizimga qayta kiring.");
+                        setInfo("Sessiya tugagan. Login sahifasiga yo'naltirilmoqda.", "warning");
+                        window.location.href = "/accounts/login/";
+                        return;
+                    }
+                    appendMessage("assistant", data.error || `Server xatosi yuz berdi. HTTP ${response.status}`);
+                    modeBadge.textContent = `Rejim: ${modeLabel(data.mode || "server_error")}`;
+                    riskBadge.textContent = `Risk: ${data.risk_level || "low"}`;
+                    setInfo(
+                        data.warning ||
+                        data.safety_summary ||
+                        data.error ||
+                        `Server xatosi yuz berdi. HTTP ${response.status}`,
+                        "warning"
+                    );
+                    return;
+                }
+
+                appendMessage("assistant", data.reply || "Javob bo'sh qaytdi.");
+                modeBadge.textContent = `Rejim: ${modeLabel(data.mode)}`;
+                riskBadge.textContent = `Risk: ${data.risk_level || "low"}`;
+
+                if (data.mode === "demo_fallback") {
+                    setInfo(data.warning || "OpenAI ishlamadi, tizim demo javobga o'tdi.", "warning");
+                } else if (data.mode === "crisis") {
+                    setInfo(data.safety_summary || "Krizis holati aniqlandi.", "warning");
+                } else if (data.mode === "openai") {
+                    setInfo("OpenAI modeli bilan javob berildi.", "success");
+                } else {
+                    setInfo(data.safety_summary || "Demo rejimda javob berildi.");
+                }
+
+                if (data.session_id) {
+                    sessionId = data.session_id;
+                    localStorage.setItem("ai_psychologist_session_id", sessionId);
+                    upsertSessionIndex(sessionId, message);
+                }
+            } catch (error) {
+                appendMessage("assistant", `Server bilan bog'lanishda xato yuz berdi: ${error.message}`);
+                modeBadge.textContent = `Rejim: ${modeLabel("offline")}`;
+                setInfo("Server bilan aloqa uzildi yoki fetch bajarilmadi.", "warning");
+            } finally {
+                robotStatus.textContent = "Tinglashga tayyor";
+                sendButton.disabled = false;
+                messageInput.focus();
+            }
+        }
+
+        async function restoreSession() {
+            if (!sessionId) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/ai/sessions/${sessionId}/`);
+                if (!response.ok) {
+                    localStorage.removeItem("ai_psychologist_session_id");
+                    sessionId = null;
+                    return;
+                }
+
+                const data = await response.json();
+                firstNameInput.value = data.first_name || "";
+                ageInput.value = data.age || "";
+                genderInput.value = data.gender || "";
+
+                clearMessages();
+                if (!data.messages || data.messages.length === 0) {
+                    defaultGreeting();
+                } else {
+                    for (const item of data.messages) {
+                        appendMessage(item.role === "assistant" ? "assistant" : "user", item.content);
+                    }
+                    setInfo("Avvalgi session tiklandi.", "success");
+                    upsertSessionIndex(data.session_id, data.messages[data.messages.length - 1]?.content || "Suhbat");
+                }
+            } catch (error) {
+                setInfo("Avvalgi sessionni yuklashda xato bo'ldi.", "warning");
+            }
+        }
+
+        if (logoutForm) {
+            logoutForm.addEventListener("submit", () => {
+                localStorage.removeItem("ai_psychologist_session_id");
+            });
+        }
+
+        newChatButton.addEventListener("click", resetToNewChat);
+        renderSessionList();
+        restoreSession();
+        form.addEventListener("submit", sendMessage);
+    </script>
+</body>
+</html>
